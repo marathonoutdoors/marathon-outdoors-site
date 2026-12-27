@@ -68,15 +68,18 @@ for (const p of PERSONAS) {
       }
     }
     if (p.fit === 'no') {
-      if (p.budget) await pick(page, 'budget', p.budget);
-      await pick(page, 'over', 'send');
+      // Over budget: they can plan something smaller or leave. Nothing is sent to Tom without payment (12/27).
+      await expect(page.locator('.q-title')).toHaveText(/thanks for being upfront/i);
+      await page.locator('#quote-dialog .q-close').click();
+      await expect(page.locator('#quote-dialog')).not.toHaveAttribute('open');
+      expect(posts, 'nothing sent').toHaveLength(0);
+      expect(errors).toEqual([]);
+      return;
     }
 
-    // 6b. "estimate, not a final quote" checkbox (only on the booking paths)
-    if (p.fit !== 'no') {
-      await expect(page.locator('.q-title')).toHaveText(/before you book/i);
-      await agree(page);
-    }
+    // 6b. "works for me, and it's an estimate, not a final quote" checkbox
+    await expect(page.locator('.q-title')).toHaveText(/before you book/i);
+    await agree(page);
 
     // 7. contact
     await page.locator('[data-text="c.name"]').fill(p.contact.name);
@@ -86,15 +89,13 @@ for (const p of PERSONAS) {
     if (p.contact.notes) await page.locator('[data-text="c.notes"]').fill(p.contact.notes);
     await next(page);
 
-    // 8. pay (skipped for "send my info, no fee")
-    if (p.fit !== 'no') {
-      await expect(page.locator('.q-title')).toHaveText(/book your consultation/i);
-      await page.locator('[data-paid]').click();
-    }
-    await expect(page.locator('.q-title')).toHaveText(p.fit === 'no' ? /thank you/i : /all set/i);
+    // 8. pay
+    await expect(page.locator('.q-title')).toHaveText(/book your consultation/i);
+    await page.locator('[data-paid]').click();
+    await expect(page.locator('.q-title')).toHaveText(/all set/i);
 
-    // 9. exactly one request reached Tom, with what he needs
-    expect(posts.length, 'requests emailed to Tom').toBe(1);
+    // 9. exactly one request reached the mailer, with what Tom needs
+    expect(posts.length, 'requests sent to the mailer').toBe(1);
     const sent = posts[0];
     expect(sent.name).toBe(p.contact.name);
     expect(sent.phone).toBe(p.contact.phone);

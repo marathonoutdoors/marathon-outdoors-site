@@ -43,7 +43,7 @@ Stripe confirms the payment**, with the photos attached and a reference number t
 5. See your **price range**, then answer "Does this work for your budget?":
    - **Yes** → tick the box that says the range works, you want to book, and it isn't a final quote → contact details → pay.
    - **Close** → choose a cheaper material, a smaller size, or building in phases → continue.
-   - **No** → say your budget, then send your info to Tom with **no fee**, or start smaller.
+   - **More than I planned** → plan something smaller and see a new price, or close the window. Nothing is sent to Tom.
 6. Enter your name, mobile phone, email and the project address. Notes and up to 5 photos of the yard are optional.
 7. Pay the $150 fee. The demo uses Stripe's **test mode**: card number `4242 4242 4242 4242`, any future date, any
    3-digit code. No real money moves.
@@ -53,7 +53,6 @@ Stripe confirms the payment**, with the photos attached and a reference number t
 
 - **After a customer pays**, one **email** arrives titled "PAID $150: (name) booked a consultation", with everything they
   entered and their photos attached. Reply to it to reach the customer. No payment, no email.
-- One exception: visitors who say it's over budget can send their info with no fee. Those are titled "No fee, over budget".
 - The same request is added as a row to the **"Marathon Outdoors – Quote Requests"** Google Sheet.
 - Each request has a reference like **MO-AB12CD**. The same reference is on the Stripe payment, so you can tell who paid.
 - Text the customer, set up a short call, and pick a Tuesday or Thursday afternoon for the visit.

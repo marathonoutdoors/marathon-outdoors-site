@@ -10,7 +10,7 @@
  *   It checks the moment the customer lands back on the website, and again every 10 minutes, so a customer who closes
  *   the tab right after paying is not missed.
  * Requests that are never paid are deleted after 30 days.
- * The one email without a payment: visitors who say the price is over budget and tap "Send my info to Tom" (no fee).
+ * There is no other way to email Tom from the website: no payment, no email.
  *
  * SETUP (about 10 minutes, once):
  *   1. Go to https://script.google.com → New project. Name it "Marathon Outdoors quote mailer".
@@ -60,12 +60,6 @@ function doPost(e) {
     delete data.payment;                             // only Stripe can say a request is paid
     photoBlobs(data);                                // a broken or huge photo is refused now, not after the customer pays
 
-    // "Send my info to Tom" (over budget, no fee): there's no payment to wait for.
-    if (data.stage === 'no-fee' || (!data.stage && /^Over budget/.test(data.path || ''))) {
-      data.payment = 'No fee (over budget, asked Tom to reach out)';
-      emailTom(data, `No fee, over budget: ${data.name}`, 'NOT a paid booking. This visitor said the price is over budget and asked you to reach out if you can help.');
-      return reply({ ok: true });
-    }
     hold(data);
     return reply({ ok: true, held: true });
   } catch (err) {

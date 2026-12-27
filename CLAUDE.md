@@ -29,7 +29,7 @@ Key dates: prototype review with Tom **12/7/2026** · final site **12/14/2026** 
   after Stripe confirms the $150:** it holds each request in a Drive folder ("… waiting for payment"), checks the Checkout Session with
   Stripe (on return from Stripe + every 10 min), then sends one email (photos attached, Reply-To = customer) and logs a row in the
   "Marathon Outdoors – Quote Requests" Google Sheet. The restricted Stripe key (Checkout Sessions: Read) lives in the script's
-  **Script properties** as `STRIPE_KEY`, never in the repo. `setup` must be run once by hand. Exception: the no-fee path emails at once.
+  **Script properties** as `STRIPE_KEY`, never in the repo. `setup` must be run once by hand. No exceptions: no payment, no email.
   Web app URL (`…/exec`) goes in `site.json` → `formEndpoint`; recipient is `SEND_TO` in Code.gs. Free (~100 emails/day).
   History: FormSubmit was tried 12/5–12/6 but its activation kept failing (server down, Cloudflare 521); Formspree's
   free plan can't attach photos.
@@ -119,7 +119,7 @@ On phones (≤900px) a hamburger menu and a sticky "Call Tom / Request a Quote" 
 - State lives in one object `S` (reset by `fresh()`); current step in `step`. `flow()` builds the step list dynamically.
 - Steps: `intro → type → details → material* → site → estimate → [options | over] → understand* → contact → pay → done`
   - `understand` (12/12, only when the budget answer is yes/close): a required checkbox, "This price range works for me and
-    I'd like to book a consultation. I understand it is an estimate, not a final quote…" (`S.agreed`). Not shown on the "send my info, no fee" path. Not sent to the mailer.
+    I'd like to book a consultation. I understand it is an estimate, not a final quote…" (`S.agreed`). Not sent to the mailer.
   - `intro` is one short line + a 3-step "how it works" list (`.q-how`), vertically centred; on `intro` and `done` the Back
     button is removed and the main button is centred (`dlg.dataset.step` drives this in CSS; fixed 12/14 after Tom saw
     empty space and an off-centre button on his phone). Every size box says what to measure and the unit (`num(key, val, what, unit)`).
@@ -128,7 +128,7 @@ On phones (≤900px) a hamburger menu and a sticky "Call Tom / Request a Quote" 
   - `material` only if Patio or Walkway is chosen. `site` = slope, machine access, ZIP (service-area check).
   - At `estimate` the visitor answers "Does this work for your budget?":
     **yes** → contact → pay → done · **close** → `options` (cheaper material / smaller patio / phase it) → contact → pay
-    · **no** → `over` (budget question; "send my info to Tom" with no fee, or start smaller).
+    · **no** → `over` ("Plan something smaller" → back to `type`, or close; nothing is sent. "Send my info to Tom, no fee" was removed 12/27).
 - Project types (Tom's services): patio, walkway, retaining wall, seating wall, steps, fire pit, lighting.
   Tom does **not** offer drainage, artificial turf, or natural-stone patios/walkways (natural-stone steps yes).
   Materials: gravel, concrete pavers, brick, premium pavers, "not sure".
@@ -145,7 +145,7 @@ On phones (≤900px) a hamburger menu and a sticky "Call Tom / Request a Quote" 
 - "Switch to concrete pavers" is only suggested when it's actually cheaper (brick costs the same).
 - "Go a size smaller" suggests the largest preset that is actually smaller than the current patio, or nothing.
 - **Submit:** if `P.formEndpoint` is set, POSTs **JSON as `text/plain`** (no CORS preflight; Apps Script can't answer one):
-  the fields + `stage` (`awaiting-payment` = held until paid, `no-fee` = emailed now) + `_honey` + `photoFiles: [{name, type, data(base64)}]`; success = HTTP OK and `ok === true`.
+  the fields + `stage: 'awaiting-payment'` (the mailer holds everything until paid) + `_honey` + `photoFiles: [{name, type, data(base64)}]`; success = HTTP OK and `ok === true`.
   Otherwise logs to the console (demo).
   Each request gets a reference `MO-XXXX` (`S.id`), also passed to Stripe as `client_reference_id`.
   Sends **once**: Continue/Enter are ignored while sending, and an identical request isn't resent after Back.
@@ -159,8 +159,7 @@ On phones (≤900px) a hamburger menu and a sticky "Call Tom / Request a Quote" 
 - **Done:** "You're all set" shows a big accent-blue **"What happens next: Tom will text you within one business day"**
   panel (`.q-next-up`) with the customer's phone (kept through the Stripe round trip in `mo-booking`), Tom's visit days
   and Tom's number. The pay step says the same and lists visit days, length and the cancel policy (`.q-facts`, from
-  site.json; each line hides if empty). The phone box is labelled "Mobile phone (Tom texts first)". The "send my info, no fee" path makes no
-  visit promise ("Tom will reach out if he can help"). No calendar or booking link anywhere (tested).
+  site.json; each line hides if empty). The phone box is labelled "Mobile phone (Tom texts first)". No calendar or booking link anywhere (tested).
 
 ## Run locally
 
@@ -188,8 +187,8 @@ Tests live in `tests/` (Playwright). Every push to GitHub runs them all (Actions
 | `4-devices.spec.js` | Opens at top on the night-steps photo, no #hash after nav clicks, no sideways scroll, menu, phone bar, reduced motion, reviews loop (copies hidden; arrows never hit an end on computers; swipes to either end recentre on phones; no auto-movement; a height-only resize keeps the position), screenshots per size |
 | `5-quality.spec.js` | SEO basics, alt text, links (no dead ends), ARIA, labels, data-file sanity, axe (if installed), outside links (Facebook/Instagram skipped: they block bots), social links from site.json, every photo stored in the repo, broken review photo → text card, hero icons, 7 non-overlapping project tiles, Tom's 12/14 section-view wording, no "licensed" |
 | `6-form.spec.js` | Required fields, send-once, form-service-down, honeypot, injection, huge input, photos, Stripe redirect/return |
-| `7-mailer.spec.js` | Runs `apps-script/Code.gs` with stand-ins for Gmail/Sheets/Drive/Stripe: no email before payment, one PAID email after, closed tab, faked or repeated payments, failed email retried, no-fee path, not set up, 30-day clean-up, sheet log, honeypot, bad input |
-| `8-callback.spec.js` | First screen's button centred; "not final" checkbox required (yes and close paths); visit facts on the pay step; after paying, the big "Tom will text you" panel (≥24px, both numbers); no calendar links; nothing on the no-fee path; survives Stripe return |
+| `7-mailer.spec.js` | Runs `apps-script/Code.gs` with stand-ins for Gmail/Sheets/Drive/Stripe: no email before payment, one PAID email after, closed tab, faked or repeated payments, failed email retried, nothing skips payment, not set up, 30-day clean-up, sheet log, honeypot, bad input |
+| `8-callback.spec.js` | First screen's button centred; "not final" checkbox required (yes and close paths); visit facts on the pay step; after paying, the big "Tom will text you" panel (≥24px, both numbers); no calendar links; over-budget visitors can't send anything; survives Stripe return |
 
 Run: `npm install && npx playwright install && npx playwright test`. Without internet set `OFFLINE=1`
 (skips outside-link checks). With only a system Chrome: `CHROME_PATH=/path/to/chrome npx playwright test`.

@@ -9,7 +9,8 @@ Entries before 2026-12-03 were rebuilt from the git history.
 - `apps-script/Code.gs` rewritten: it holds the request in a Google Drive folder, asks **Stripe** whether it was paid (never
   trusts the browser), then emails Tom and logs the row (new last column: Payment). It also checks every 10 minutes, so a
   customer who closes the tab after paying isn't missed. Unpaid requests are deleted after 30 days.
-- Unchanged: "Send my info to Tom" (over budget, no fee) still emails right away, now titled "No fee, over budget".
+- **Removed the "Send my info to Tom, no fee" option.** Visitors who are over budget can plan something smaller or leave; the
+  budget question on that screen is gone too. Tom now gets no email of any kind without a payment.
 - Needs setup in Google before it takes effect: Stripe read-only key + run `setup` + redeploy (steps at the top of Code.gs).
 - Tests: mailer tests rewritten for the new flow, 2 new form tests (local run: **279 passed, 0 failed**). Cache-buster `v=30`.
 

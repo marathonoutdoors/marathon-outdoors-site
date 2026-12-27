@@ -172,12 +172,10 @@ test('a test-mode payment is clearly labelled as not real money', () => {
   expect(m.sent[0].subject).toMatch(/^TEST, no real money: PAID \$150/);
 });
 
-test('"send my info, no fee" is emailed right away and marked as not paid', () => {
+test('no request can skip payment: even one marked "no-fee" is held, not emailed', () => {
   const m = loadMailer();
-  expect(m.post({ ...REQUEST, stage: 'no-fee' })).toEqual({ ok: true });
-  expect(m.sent[0].subject).toBe('No fee, over budget: Pat Doe');
-  expect(m.sent[0].htmlBody).toContain('NOT a paid booking');
-  expect(m.held()).toHaveLength(0);
+  expect(m.post({ ...REQUEST, stage: 'no-fee', path: 'Over budget: sent info, no fee' })).toEqual({ ok: true, held: true });
+  expect(m.sent).toHaveLength(0);
 });
 
 test('not set up yet: bookings are refused (so nobody pays unseen), and "setup" makes it ready', () => {

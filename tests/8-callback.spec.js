@@ -3,27 +3,24 @@
 const { test, expect } = require('@playwright/test');
 const { openSite, openEstimator, next, pick, agree, FORM_URL } = require('./helpers');
 
-async function finish(page, { fit = 'yes' } = {}) {
+async function finish(page) {
   await openEstimator(page);
   await next(page);
   await page.locator('[data-multi="types"][data-value="patio"]').click();
   await next(page); await next(page); await next(page);
   await page.locator('[data-text="zip"]').fill('27511');
   await next(page);
-  await pick(page, 'fit', fit);
-  if (fit === 'no') await pick(page, 'over', 'send');
-  else await agree(page);
+  await pick(page, 'fit', 'yes');
+  await agree(page);
   await page.locator('[data-text="c.name"]').fill('Pat Doe');
   await page.locator('[data-text="c.phone"]').fill('919-555-0199');
   await page.locator('[data-text="c.email"]').fill('pat@example.com');
   await page.locator('[data-text="c.address"]').fill('101 Main St, Cary');
   await next(page);
-  if (fit !== 'no') {
-    await expect(page.locator('#quote-dialog .q-pay')).toContainText(/Tom texts you/i);
-    await expect(page.locator('#quote-dialog .q-facts')).toContainText(/Tuesdays and Thursdays/i);
-    await expect(page.locator('#quote-dialog .q-facts')).toContainText(/refund/i);
-    await page.locator('[data-paid]').click();
-  }
+  await expect(page.locator('#quote-dialog .q-pay')).toContainText(/Tom texts you/i);
+  await expect(page.locator('#quote-dialog .q-facts')).toContainText(/Tuesdays and Thursdays/i);
+  await expect(page.locator('#quote-dialog .q-facts')).toContainText(/refund/i);
+  await page.locator('[data-paid]').click();
 }
 
 test('after paying, "You\'re all set" says Tom will text within one business day, with his number', async ({ page }) => {
@@ -99,15 +96,23 @@ test('no step links to a booking calendar', async ({ page }) => {
   await expect(page.locator('a[href*="book.html"], a[href*="calendly"], .q-book')).toHaveCount(0);
 });
 
-test('"send my info, no fee" path: no fee, no visit promise', async ({ page }) => {
+test('"More than I planned": no way to send info without paying; "Plan something smaller" starts over', async ({ page }) => {
   const { posts } = await openSite(page, { site: { formEndpoint: FORM_URL, stripePaymentLink: '' } });
-  await finish(page, { fit: 'no' });
+  await openEstimator(page);
+  await next(page);
+  await page.locator('[data-multi="types"][data-value="patio"]').click();
+  await next(page); await next(page); await next(page);
+  await page.locator('[data-text="zip"]').fill('27511');
+  await next(page);
+  await pick(page, 'fit', 'no');
   const dlg = page.locator('#quote-dialog');
-  await expect(dlg.locator('.q-title')).toHaveText(/thank you/i);
-  expect(posts[0].stage).toBe('no-fee');
-  await expect(dlg).not.toContainText(/one business day/i);
-  await expect(dlg.locator('.q-next-up')).toHaveCount(0);
-  await expect(dlg).not.toContainText(/before you book/i);
+  await expect(dlg.locator('.q-title')).toHaveText(/thanks for being upfront/i);
+  await expect(dlg.locator('[data-pick="over"]')).toHaveCount(1);
+  await expect(dlg).not.toContainText(/send my info|no fee/i);
+  await expect(dlg.locator('.q-next')).toBeHidden();
+  await pick(page, 'over', 'smaller');
+  await expect(dlg.locator('[data-multi="types"]').first()).toBeVisible();
+  expect(posts).toHaveLength(0);
 });
 
 test('coming back from Stripe still shows the "Tom will text you" message', async ({ page }) => {

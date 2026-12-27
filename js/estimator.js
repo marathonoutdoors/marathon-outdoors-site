@@ -48,7 +48,7 @@
     material: 'standard',
     slope: 'flat', access: 'wide', removal: 'no', water: 'no',
     zip: '', timeline: '',
-    fit: null, budget: '', sendAnyway: false, agreed: false,
+    fit: null, budget: '', agreed: false,
     c: { name: '', phone: '', email: '', address: '', notes: '' },
     hp: '',                       // honeypot: real people never see or fill this
     photos: [],                   // [{ name, blob }] already shrunk for email
@@ -67,7 +67,7 @@
     S.fit === 'close' ? 'options' : null,
     S.fit === 'no' ? 'over' : null,
     (S.fit === 'yes' || S.fit === 'close') ? 'understand' : null,
-    (S.fit === 'yes' || S.fit === 'close' || S.sendAnyway) ? 'contact' : null,
+    (S.fit === 'yes' || S.fit === 'close') ? 'contact' : null,
     (S.fit === 'yes' || S.fit === 'close') ? 'pay' : null,
     'done',
   ].filter(Boolean);
@@ -217,7 +217,7 @@
              <div class="q-grid three">
                ${opt('fit', 'yes', 'Yes, that works', 'Book a consultation', S.fit === 'yes')}
                ${opt('fit', 'close', 'Close, a little high', 'See ways to lower it', S.fit === 'close')}
-               ${opt('fit', 'no', 'More than I planned', 'Let’s talk options', S.fit === 'no')}
+               ${opt('fit', 'no', 'More than I planned', 'Plan something smaller', S.fit === 'no')}
              </div></div>`;
       },
       valid: () => !!S.fit || 'Choose an answer to continue.',
@@ -249,14 +249,13 @@
       },
       valid: () => true,
     },
+    // Over budget: plan something smaller, or leave. Nothing is sent to Tom (the "send my info, no fee" option was removed 12/27).
     over: {
-      render: () => head('Thanks for being upfront', 'Most projects can be scaled or phased. Here are your options.') +
-        field('What budget did you have in mind?', budgetChips()) +
+      render: () => head('Thanks for being upfront', 'Most projects can be made smaller or built in phases. Adjust your plan to see a new price.') +
         `<div class="q-grid">
            ${opt('over', 'smaller', 'Plan something smaller', 'Go back and adjust your project')}
-           ${opt('over', 'send', 'Send my info to Tom', 'No fee. He’ll reach out if he can help', S.sendAnyway)}
          </div>`,
-      valid: () => S.sendAnyway || 'Choose an option, or close this window.',
+      valid: () => 'Plan something smaller, or close this window.',
     },
     // The visitor confirms the range is an estimate, not a final price (required before booking).
     understand: {
@@ -273,7 +272,7 @@
       valid: () => S.agreed || 'Please check the box to continue.',
     },
     contact: {
-      render: () => head('Your contact info', S.sendAnyway ? 'Tom will reach out if he can fit your budget.' : 'Next you’ll pay the consultation fee. Tom gets your request once it’s paid.') +
+      render: () => head('Your contact info', 'Next you’ll pay the consultation fee. Tom gets your request once it’s paid.') +
         `<div class="q-form">
           ${input('name', 'Full name', 'text', 'name')}
           ${input('phone', 'Mobile phone (Tom texts first)', 'tel', 'tel')}
@@ -315,18 +314,17 @@
       valid: () => true,
     },
     done: {
-      render: () => head(S.sendAnyway ? 'Got it. Thank you!' : 'You’re all set!',
-        S.sendAnyway ? 'Tom has your project details and will reach out if he can help.'
-          : (S.paid ? 'Your payment went through and Tom has your project details.' : 'Tom has your project details.')) +
-        (S.sendAnyway ? '' : `<div class="q-next-up" role="status">
+      render: () => head('You’re all set!',
+        S.paid ? 'Your payment went through and Tom has your project details.' : 'Tom has your project details.') +
+        `<div class="q-next-up" role="status">
            <svg class="q-next-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>
            <div>
              <p class="q-next-kicker">What happens next</p>
              <p class="q-next-big">Tom will text you within one business day</p>
              <p class="q-next-text">He’ll text${S.c.phone ? ` <strong>${esc(S.c.phone)}</strong>` : ''} to set up a quick call and pick a day for his visit to your yard${P.consultDays ? ` (${esc(P.consultDays)})` : ''}. Texts come from <strong>${esc(P.phone)}</strong>.</p>
            </div>
-         </div>`) +
-        `<div class="q-summary"><div><span>Your estimate</span><strong>${money(S.est.low)} – ${money(S.est.high)}</strong></div>
+         </div>
+         <div class="q-summary"><div><span>Your estimate</span><strong>${money(S.est.low)} – ${money(S.est.high)}</strong></div>
           <div><span>Project</span><strong>${[...S.types].map((t) => TYPES.find(([v]) => v === t)[1]).join(', ')}</strong></div>
           ${S.paid ? `<div><span>Consultation fee</span><strong>${money(P.consultFee)} paid ✓</strong></div>` : ''}
           ${S.id ? `<div><span>Reference</span><strong>${esc(S.id)}</strong></div>` : ''}</div>
@@ -414,8 +412,8 @@
     // footer buttons
     const i = f.indexOf(step);
     backBtn.hidden = i === 0 || step === 'done';
-    const labels = { intro: 'Start questionnaire', site: 'See my estimate', estimate: 'Continue', contact: S.sendAnyway ? 'Send to Tom' : 'Continue to payment', done: 'Close' };
-    nextBtn.hidden = step === 'pay';
+    const labels = { intro: 'Start questionnaire', site: 'See my estimate', estimate: 'Continue', contact: 'Continue to payment', done: 'Close' };
+    nextBtn.hidden = step === 'pay' || step === 'over';
     nextBtn.textContent = labels[step] || 'Continue';
     if (!reduceMotion) {
       body.classList.remove('q-in', 'q-in-back');
@@ -458,8 +456,8 @@
     if (!S.id) S.id = 'MO-' + Date.now().toString(36).toUpperCase();
     // Field names become the rows of the email Tom gets (labels are set in apps-script/Code.gs).
     const fields = {
-      // 'awaiting-payment': the mailer holds it and emails Tom only once Stripe says it's paid. 'no-fee': emailed right away.
-      stage: S.sendAnyway ? 'no-fee' : 'awaiting-payment',
+      // The mailer holds the request and emails Tom only once Stripe says it's paid.
+      stage: 'awaiting-payment',
       _subject: `Quote request: ${S.c.name} (${money(S.est.low)}–${money(S.est.high)})`,
       _replyto: S.c.email,
       reference: S.id,
@@ -470,7 +468,7 @@
       estimate: `${money(S.est.low)} – ${money(S.est.high)}`,
       budgetFit: { yes: 'Yes, works', close: 'Close, a little high', no: 'More than planned' }[S.fit] || S.fit,
       budget: S.budget || 'not given',
-      path: S.sendAnyway ? 'Over budget: sent info, no fee' : `Booking a consultation (${money(P.consultFee)} fee)`,
+      path: `Booking a consultation (${money(P.consultFee)} fee)`,
       notes: S.c.notes || '(none)',
       photos: S.photos.length ? `${S.photos.length} attached` : 'none',
     };
@@ -527,12 +525,9 @@
       if (v === 'true' || v === 'false') v = v === 'true';
       else if (/^\d+$/.test(v) && g === 'd.walkWidth') v = +v;
       if (g === 'idea') return applyIdea(v);
-      if (g === 'over') {
-        if (v === 'smaller') { S.fit = null; return go('type', -1); }
-        S.sendAnyway = true; return next();
-      }
+      if (g === 'over') { S.fit = null; return go('type', -1); }
       if (g.startsWith('d.')) S.d[g.slice(2)] = v; else S[g] = v;
-      if (g === 'fit') { S.sendAnyway = false; render(0); return next(); }
+      if (g === 'fit') { render(0); return next(); }
       render(0);
     }
   });
