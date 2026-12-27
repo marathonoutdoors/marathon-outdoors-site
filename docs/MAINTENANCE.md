@@ -58,6 +58,19 @@ Someone with the Stripe login does this (it takes about 10 minutes):
    in the request email, so you can match a payment to its request.
 6. Going live later: Tom creates the same link with test mode **off**, using his own verified business account.
 
+## How the "paid" email works, and setting it up
+
+Tom is emailed only after Stripe confirms the $150. The Google script (`apps-script/Code.gs`) holds each request, asks
+Stripe whether it was paid, then emails it. It checks when the customer returns to the site and again every 10 minutes.
+Setup steps are at the top of `Code.gs`. In short: paste the code, add a **read-only** Stripe key as the script property
+`STRIPE_KEY`, run `setup` once, deploy a new version.
+
+- **Changing Stripe accounts or going live:** the key and the payment link must come from the same account and the same
+  mode (test or live). Replace `STRIPE_KEY`, run `setup` again, and update `stripePaymentLink`.
+- **Is it ready?** Open the `/exec` address in a browser. It says "running" or "NOT READY" with the reason.
+- **"Summary of failures" email from Google** means the 10-minute check couldn't reach Stripe or send mail. Usually the key was deleted.
+- Requests never paid stay in the Drive folder "Marathon Outdoors – waiting for payment" for 30 days, then are deleted.
+
 ## Scheduling visits (Tom texts, then calls)
 
 There is no booking calendar on the site (decided 12/8: a personal call is better, and Tom can group visits by town
@@ -77,8 +90,9 @@ length and policy show on the payment step; they live in `data/site.json` (`cons
 Do this after changing the mailer or Stripe link, and once a month after that.
 
 1. On the live site, run the estimator as a pretend customer with your own email and phone.
-2. **Email:** the request should arrive within a minute from "Marathon Outdoors website", with every field filled in and
-   any photos attached, and a new row should appear in the "Marathon Outdoors – Quote Requests" Google Sheet.
+2. **Before paying:** stop at the payment step and check that **no** email arrives.
+   **After paying (step 3):** an email titled "PAID $150…" should arrive within a minute or two (10 at most) from
+   "Marathon Outdoors website", with every field filled in and any photos attached, and a new row should appear in the "Marathon Outdoors – Quote Requests" Google Sheet.
    Nothing? Open the script at script.google.com → **Executions** to see the error.
 3. **Payment (test mode):** pay with Stripe's test card `4242 4242 4242 4242`, any future date, any CVC.
    It should show in Stripe's **test** dashboard. No real money moves in test mode.
@@ -110,7 +124,7 @@ a student graduates. **Tom types in his own passwords. No passwords or secret ke
 - [ ] GitHub repo transferred to Tom's account or a "Marathon Outdoors" organization; John Paul added as collaborator
       (repo → Settings → General → Transfer ownership).
 - [ ] GitHub Pages turned on in the new owner's repo (Settings → Pages → Branch: `main`, folder `/ (root)`).
-- [ ] Quote mailer moved to Tom's Google account (paste `apps-script/Code.gs` into his script.google.com, deploy, update `formEndpoint`) or `SEND_TO` changed to his email.
+- [ ] Quote mailer moved to Tom's Google account (steps at the top of `apps-script/Code.gs`, with a read-only key from **his** Stripe account; then update `formEndpoint`).
 - [ ] Stripe account in Tom's name (test mode for the demo).
 - [ ] Optional later: a custom domain (e.g. from Squarespace or Google Domains successor), in Tom's name.
 - [x] (12/27) All photos downloaded into `assets/img/` so the site doesn't depend on the old Squarespace site.

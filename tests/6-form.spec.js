@@ -237,6 +237,27 @@ test.describe('Stripe payment (spec C-5 / C-9)', () => {
     expect(posts[0].reference).toMatch(/^MO-[A-Z0-9]+$/);
   });
 
+  test('before paying, the request is marked "awaiting payment"; after paying, the mailer is told to check with Stripe', async ({ page }) => {
+    const { posts } = await toContact(page, { site: { formEndpoint: FORM_URL, stripePaymentLink: LINK } });
+    await page.route('https://buy.stripe.com/**', (r) => r.fulfill({ contentType: 'text/html', body: '<h1>Stripe</h1>' }));
+    await fill(page);
+    await next(page);
+    await expect(page.locator('.q-title')).toHaveText(/book your consultation/i);
+    expect(posts).toHaveLength(1);
+    expect(posts[0].stage).toBe('awaiting-payment');
+    await page.locator('[data-stripe]').click();
+    await page.waitForURL(/buy\.stripe\.com/);
+    await page.goto('/?paid=1&session_id=cs_test_123');
+    await expect.poll(() => posts.length).toBe(2);
+    expect(posts[1]).toMatchObject({ action: 'paid', session_id: 'cs_test_123' });
+  });
+
+  test('if that check fails, the customer still sees "You\'re all set" (the 10-minute check covers it)', async ({ page }) => {
+    await openSite(page, { site: { formEndpoint: FORM_URL }, formStatus: 500 });
+    await page.goto('/?paid=1&session_id=cs_test_123');
+    await expect(page.locator('#quote-dialog .q-title')).toHaveText(/all set/i);
+  });
+
   test('coming back from Stripe shows "You\'re all set" with the fee paid and the same estimate', async ({ page }) => {
     await toContact(page, { site: { formEndpoint: FORM_URL, stripePaymentLink: LINK } });
     await page.route('https://buy.stripe.com/**', (r) => r.fulfill({ contentType: 'text/html', body: '<h1>Stripe</h1>' }));

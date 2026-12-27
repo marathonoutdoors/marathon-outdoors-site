@@ -65,6 +65,7 @@ test('the price range must be acknowledged as "not final" before booking', async
   await pick(page, 'fit', 'yes');
   const dlg = page.locator('#quote-dialog');
   await expect(dlg.locator('.q-title')).toHaveText(/before you book/i);
+  await expect(dlg).toContainText(/price range works for me and I'd like to book a consultation/i);
   await expect(dlg).toContainText(/estimate, not a final quote/i);
   await next(page);                                             // box not ticked
   await expect(dlg.locator('.q-error')).toHaveText(/check the box/i);
@@ -99,10 +100,11 @@ test('no step links to a booking calendar', async ({ page }) => {
 });
 
 test('"send my info, no fee" path: no fee, no visit promise', async ({ page }) => {
-  await openSite(page, { site: { formEndpoint: FORM_URL, stripePaymentLink: '' } });
+  const { posts } = await openSite(page, { site: { formEndpoint: FORM_URL, stripePaymentLink: '' } });
   await finish(page, { fit: 'no' });
   const dlg = page.locator('#quote-dialog');
   await expect(dlg.locator('.q-title')).toHaveText(/thank you/i);
+  expect(posts[0].stage).toBe('no-fee');
   await expect(dlg).not.toContainText(/one business day/i);
   await expect(dlg.locator('.q-next-up')).toHaveCount(0);
   await expect(dlg).not.toContainText(/before you book/i);

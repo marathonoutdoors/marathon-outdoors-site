@@ -25,8 +25,11 @@ Key dates: prototype review with Tom **12/7/2026** · final site **12/14/2026** 
 - Plain **HTML + CSS + vanilla JavaScript**. No framework, no build step, no package manager, no database.
 - Hosting: **GitHub Pages** from `main` of `johnpaulmack1-sys/marathon-outdoors-site` →
   https://johnpaulmack1-sys.github.io/marathon-outdoors-site/
-- Email: **Google Apps Script web app** (`apps-script/Code.gs`, deployed from John Paul's Google account). It emails each
-  request with photos attached (Reply-To = customer) and logs a row in the "Marathon Outdoors – Quote Requests" Google Sheet.
+- Email: **Google Apps Script web app** (`apps-script/Code.gs`, deployed from John Paul's Google account). **Since 12/27 it emails Tom only
+  after Stripe confirms the $150:** it holds each request in a Drive folder ("… waiting for payment"), checks the Checkout Session with
+  Stripe (on return from Stripe + every 10 min), then sends one email (photos attached, Reply-To = customer) and logs a row in the
+  "Marathon Outdoors – Quote Requests" Google Sheet. The restricted Stripe key (Checkout Sessions: Read) lives in the script's
+  **Script properties** as `STRIPE_KEY`, never in the repo. `setup` must be run once by hand. Exception: the no-fee path emails at once.
   Web app URL (`…/exec`) goes in `site.json` → `formEndpoint`; recipient is `SEND_TO` in Code.gs. Free (~100 emails/day).
   History: FormSubmit was tried 12/5–12/6 but its activation kept failing (server down, Cloudflare 521); Formspree's
   free plan can't attach photos.
@@ -115,8 +118,8 @@ On phones (≤900px) a hamburger menu and a sticky "Call Tom / Request a Quote" 
 - Opened by **any element with `data-quote`** (click handler on `document`). Also opens if the URL hash is `#get-quote`.
 - State lives in one object `S` (reset by `fresh()`); current step in `step`. `flow()` builds the step list dynamically.
 - Steps: `intro → type → details → material* → site → estimate → [options | over] → understand* → contact → pay → done`
-  - `understand` (12/12, only when the budget answer is yes/close): a required checkbox, "I understand this price range is
-    an estimate, not a final quote…" (`S.agreed`). Not shown on the "send my info, no fee" path. Not sent to the mailer.
+  - `understand` (12/12, only when the budget answer is yes/close): a required checkbox, "This price range works for me and
+    I'd like to book a consultation. I understand it is an estimate, not a final quote…" (`S.agreed`). Not shown on the "send my info, no fee" path. Not sent to the mailer.
   - `intro` is one short line + a 3-step "how it works" list (`.q-how`), vertically centred; on `intro` and `done` the Back
     button is removed and the main button is centred (`dlg.dataset.step` drives this in CSS; fixed 12/14 after Tom saw
     empty space and an off-centre button on his phone). Every size box says what to measure and the unit (`num(key, val, what, unit)`).
@@ -142,7 +145,7 @@ On phones (≤900px) a hamburger menu and a sticky "Call Tom / Request a Quote" 
 - "Switch to concrete pavers" is only suggested when it's actually cheaper (brick costs the same).
 - "Go a size smaller" suggests the largest preset that is actually smaller than the current patio, or nothing.
 - **Submit:** if `P.formEndpoint` is set, POSTs **JSON as `text/plain`** (no CORS preflight; Apps Script can't answer one):
-  the fields + `_honey` + `photoFiles: [{name, type, data(base64)}]`; success = HTTP OK and `ok === true`.
+  the fields + `stage` (`awaiting-payment` = held until paid, `no-fee` = emailed now) + `_honey` + `photoFiles: [{name, type, data(base64)}]`; success = HTTP OK and `ok === true`.
   Otherwise logs to the console (demo).
   Each request gets a reference `MO-XXXX` (`S.id`), also passed to Stripe as `client_reference_id`.
   Sends **once**: Continue/Enter are ignored while sending, and an identical request isn't resent after Back.
@@ -150,7 +153,8 @@ On phones (≤900px) a hamburger menu and a sticky "Call Tom / Request a Quote" 
   Phone must be digits/spaces/( ) - . + with 10–11 digits.
 - **Pay:** if `P.stripePaymentLink` is set, the button goes to Stripe **in the same tab** with `prefilled_email` and
   `client_reference_id`, after saving the summary in `sessionStorage` (`mo-booking`). The Payment Link must redirect to
-  `<site>/?paid=1&session_id={CHECKOUT_SESSION_ID}`; on load, `?paid=1` opens the "You're all set · $150 paid" screen
+  `<site>/?paid=1&session_id={CHECKOUT_SESSION_ID}`; on load, `?paid=1` POSTs `{action:'paid', session_id}` to the mailer
+  (which verifies it with Stripe and emails Tom; errors are ignored because the 10-minute check covers them), opens the "You're all set · $150 paid" screen
   and tidies the URL. Without a link, a "(demo)" button is shown. Test-mode links show the 4242 test card hint.
 - **Done:** "You're all set" shows a big accent-blue **"What happens next: Tom will text you within one business day"**
   panel (`.q-next-up`) with the customer's phone (kept through the Stripe round trip in `mo-booking`), Tom's visit days
@@ -170,7 +174,7 @@ python3 -m http.server 8000     # then visit http://localhost:8000
 
 Commit and push to `main`; GitHub Pages republishes automatically (once Pages is enabled on `main` / root).
 **Bump the cache-buster** `?v=N` on `css/styles.css` and `js/content.js` in `index.html` whenever CSS or JS changes
-(currently `v=29`). content.js passes the same version to the scripts and data files it loads.
+(currently `v=30`). content.js passes the same version to the scripts and data files it loads.
 
 ## Testing
 
@@ -184,7 +188,7 @@ Tests live in `tests/` (Playwright). Every push to GitHub runs them all (Actions
 | `4-devices.spec.js` | Opens at top on the night-steps photo, no #hash after nav clicks, no sideways scroll, menu, phone bar, reduced motion, reviews loop (copies hidden; arrows never hit an end on computers; swipes to either end recentre on phones; no auto-movement; a height-only resize keeps the position), screenshots per size |
 | `5-quality.spec.js` | SEO basics, alt text, links (no dead ends), ARIA, labels, data-file sanity, axe (if installed), outside links (Facebook/Instagram skipped: they block bots), social links from site.json, every photo stored in the repo, broken review photo → text card, hero icons, 7 non-overlapping project tiles, Tom's 12/14 section-view wording, no "licensed" |
 | `6-form.spec.js` | Required fields, send-once, form-service-down, honeypot, injection, huge input, photos, Stripe redirect/return |
-| `7-mailer.spec.js` | Runs `apps-script/Code.gs` with stand-ins for Gmail/Sheets: email + attachments, reply-to, sheet log, honeypot, bad input |
+| `7-mailer.spec.js` | Runs `apps-script/Code.gs` with stand-ins for Gmail/Sheets/Drive/Stripe: no email before payment, one PAID email after, closed tab, faked or repeated payments, failed email retried, no-fee path, not set up, 30-day clean-up, sheet log, honeypot, bad input |
 | `8-callback.spec.js` | First screen's button centred; "not final" checkbox required (yes and close paths); visit facts on the pay step; after paying, the big "Tom will text you" panel (≥24px, both numbers); no calendar links; nothing on the no-fee path; survives Stripe return |
 
 Run: `npm install && npx playwright install && npx playwright test`. Without internet set `OFFLINE=1`
@@ -245,6 +249,8 @@ also listed in Section 12 of the final spec. Remove each item here when it's don
    (Pavan S., Keith C., Molly G., Kevin K., Marty T., K. P.; long ones trimmed with … in the reviewer's own words).
    Still to do: **Tom's OK** for the 6 new ones; full text for Marty T. and K. P. (cut off at Google's "More");
    ~3 more if John Paul sends them (target was ~9 new). Google blocks automated reading of its review pages.
+2e. **New mailer needs installing (12/27):** the /exec script in John Paul's Google account is still the old version (emails at the
+   contact step) until Code.gs is pasted in, `STRIPE_KEY` added, `setup` run and a new version deployed.
 3. Stripe is **test mode** only (verified 12/6). Real payments need Tom's own Stripe account and a live Payment Link.
 4. **All photos are stored in this repo since 12/27** (none linked from Google or Squarespace; a test enforces it). Marathonoutdoorsnc.com still runs on Squarespace.
 5. **No gallery page or lightbox yet** (spec P-2). Project tiles aren't clickable; dead-end "Learn More"/"View All" links were removed 12/6.

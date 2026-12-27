@@ -4,7 +4,7 @@
      1. asks a few quick questions about the project,
      2. shows a ballpark price range (prices live in data/rates.json),
      3. asks if that range works for the visitor's budget,
-     4. collects contact info and the $150 consultation.
+     4. collects contact info and the $150 consultation fee. Tom is emailed only after Stripe confirms the payment.
    Any element with [data-quote] opens it.
    Loaded by js/content.js after window.MO_PRICING is built from
    data/rates.json + data/site.json.
@@ -260,19 +260,20 @@
     },
     // The visitor confirms the range is an estimate, not a final price (required before booking).
     understand: {
-      render: () => head('Before you book', 'One quick thing to agree to.') +
+      render: () => head('Before you book', 'Does this work for you?') +
         `<div class="q-understand">
            <div class="q-understand-est"><span>Your estimate</span><strong>${money(S.est.low)} – ${money(S.est.high)}</strong></div>
            <label class="q-check">
              <input type="checkbox" data-agree ${S.agreed ? 'checked' : ''}>
-             <span>I understand this price range is <strong>an estimate, not a final quote.</strong> Tom sets the final price
+             <span><strong>This price range works for me and I'd like to book a consultation.</strong>
+             I understand it is <strong>an estimate, not a final quote.</strong> Tom sets the final price
              after he sees my yard at the on-site consultation, and it may be higher or lower than this range.</span>
            </label>
          </div>`,
       valid: () => S.agreed || 'Please check the box to continue.',
     },
     contact: {
-      render: () => head('Your contact info', S.sendAnyway ? 'Tom will reach out if he can fit your budget.' : 'So Tom can confirm your consultation.') +
+      render: () => head('Your contact info', S.sendAnyway ? 'Tom will reach out if he can fit your budget.' : 'Next you’ll pay the consultation fee. Tom gets your request once it’s paid.') +
         `<div class="q-form">
           ${input('name', 'Full name', 'text', 'name')}
           ${input('phone', 'Mobile phone (Tom texts first)', 'tel', 'tel')}
@@ -413,7 +414,7 @@
     // footer buttons
     const i = f.indexOf(step);
     backBtn.hidden = i === 0 || step === 'done';
-    const labels = { intro: 'Start questionnaire', site: 'See my estimate', estimate: 'Continue', contact: S.sendAnyway ? 'Send to Tom' : 'Continue to booking', done: 'Close' };
+    const labels = { intro: 'Start questionnaire', site: 'See my estimate', estimate: 'Continue', contact: S.sendAnyway ? 'Send to Tom' : 'Continue to payment', done: 'Close' };
     nextBtn.hidden = step === 'pay';
     nextBtn.textContent = labels[step] || 'Continue';
     if (!reduceMotion) {
@@ -457,6 +458,8 @@
     if (!S.id) S.id = 'MO-' + Date.now().toString(36).toUpperCase();
     // Field names become the rows of the email Tom gets (labels are set in apps-script/Code.gs).
     const fields = {
+      // 'awaiting-payment': the mailer holds it and emails Tom only once Stripe says it's paid. 'no-fee': emailed right away.
+      stage: S.sendAnyway ? 'no-fee' : 'awaiting-payment',
       _subject: `Quote request: ${S.c.name} (${money(S.est.low)}–${money(S.est.high)})`,
       _replyto: S.c.email,
       reference: S.id,
@@ -467,16 +470,16 @@
       estimate: `${money(S.est.low)} – ${money(S.est.high)}`,
       budgetFit: { yes: 'Yes, works', close: 'Close, a little high', no: 'More than planned' }[S.fit] || S.fit,
       budget: S.budget || 'not given',
-      path: S.sendAnyway ? 'Over budget: sent info, no fee' : `Paying the ${money(P.consultFee)} fee; call to set up the visit`,
+      path: S.sendAnyway ? 'Over budget: sent info, no fee' : `Booking a consultation (${money(P.consultFee)} fee)`,
       notes: S.c.notes || '(none)',
       photos: S.photos.length ? `${S.photos.length} attached` : 'none',
     };
-    // Already sent exactly this request (visitor went Back and Continue again): don't email Tom twice.
+    // Already sent exactly this request (visitor went Back and Continue again): don't send it twice.
     const key = JSON.stringify(fields) + S.photos.map((p) => p.name + p.blob.size).join();
     if (S.sent && S.sentKey === key) return advance();
     // A bot filled the hidden honeypot field: act like it worked, but send nothing.
     if (S.hp) { console.info('[Estimator] spam blocked by honeypot'); return advance(); }
-    nextBtn.disabled = true; nextBtn.textContent = S.photos.length ? 'Sending photos…' : 'Sending…';
+    nextBtn.disabled = true; nextBtn.textContent = S.photos.length ? 'Saving photos…' : 'One moment…';
     try {
       if (P.formEndpoint) {
         // Google Apps Script mailer (apps-script/Code.gs): one JSON request, photos as base64.
@@ -592,6 +595,15 @@
       sessionStorage.setItem('mo-booking', JSON.stringify({ est: S.est, types: [...S.types], id: S.id, c: { name: S.c.name, email: S.c.email, phone: S.c.phone } }));
     } catch { /* private browsing: the confirmation just won't show the summary */ }
   }
+  // Tell the mailer to check this payment with Stripe now and email Tom. If this doesn't get through (or the customer
+  // never comes back here), the mailer's own 10-minute check finds the payment, so the customer sees no error.
+  function confirmPaid(sessionId) {
+    if (!P.formEndpoint || !sessionId) return;
+    fetch(P.formEndpoint, {
+      method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'paid', session_id: sessionId }),
+    }).catch((err) => console.info('[Estimator] payment check will run later:', err.message));
+  }
   const params = new URLSearchParams(location.search);
   if (params.get('paid') === '1') {
     let saved = null;
@@ -599,6 +611,7 @@
     S = fresh();
     if (saved) { S.est = saved.est; S.types = new Set(saved.types); S.id = saved.id; Object.assign(S.c, saved.c || {}); }
     S.paid = true; S.sent = true;
+    confirmPaid(params.get('session_id'));
     history.replaceState(null, '', location.pathname);   // tidy the address bar
     if (S.est) { step = 'done'; document.documentElement.classList.add('q-open'); dlg.showModal(); render(0); }
     else {

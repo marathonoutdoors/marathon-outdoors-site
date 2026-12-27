@@ -3,6 +3,16 @@
 All notable changes to the Marathon Outdoors website. Newest first.
 Entries before 2026-12-03 were rebuilt from the git history.
 
+## 2026-12-27 — Tom is emailed only after the $150 is paid
+- **New order:** questionnaire → "this price range works for me and I'd like to book" checkbox → contact info → pay →
+  **then** Tom gets one email, "PAID $150: (name) booked a consultation". Before, he was emailed at the contact step, paid or not.
+- `apps-script/Code.gs` rewritten: it holds the request in a Google Drive folder, asks **Stripe** whether it was paid (never
+  trusts the browser), then emails Tom and logs the row (new last column: Payment). It also checks every 10 minutes, so a
+  customer who closes the tab after paying isn't missed. Unpaid requests are deleted after 30 days.
+- Unchanged: "Send my info to Tom" (over budget, no fee) still emails right away, now titled "No fee, over budget".
+- Needs setup in Google before it takes effect: Stripe read-only key + run `setup` + redeploy (steps at the top of Code.gs).
+- Tests: mailer tests rewritten for the new flow, 2 new form tests (local run: **279 passed, 0 failed**). Cache-buster `v=30`.
+
 ## 2026-12-27 — Review photos fixed; all photos now stored in the repo
 - **Bug fixed:** all 6 review photos had stopped loading. They were linked from Google, which now answers "403 Forbidden"
   at those links. Saved fresh copies from Tom's Google listing into `assets/img/reviews/` (camera/GPS data removed);

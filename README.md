@@ -24,12 +24,12 @@ One long page, top to bottom:
 7. **Request a Quote** – the final call to action, then contact details
 
 Every **Request a Quote** button opens the **quote estimator**: a short questionnaire that gives the visitor a
-ballpark price range and asks whether it fits their budget. If it does, they tick a box saying they understand the
-range is an estimate, not a final quote (Tom sets the price on site). Then it collects their contact info and project address, optional photos of
+ballpark price range and asks whether it fits their budget. If it does, they tick a box saying the range works for them,
+they want to book, and they understand it is an estimate, not a final quote (Tom sets the price on site). Then it collects their contact info and project address, optional photos of
 their yard, and the $150 consultation fee (credited to the project if they hire Tom). After paying, Tom texts
 them within one business day to set up a quick call and his visit (no online calendar, on purpose: it keeps it
-personal); the last screen says so in a big blue "What happens next" panel. Each request is emailed to Tom
-with the photos attached and a reference number that also appears on the Stripe payment.
+personal); the last screen says so in a big blue "What happens next" panel. Tom gets one email, **only after
+Stripe confirms the payment**, with the photos attached and a reference number that also appears on the Stripe payment.
 
 ## How to use it
 
@@ -41,7 +41,7 @@ with the photos attached and a reference number that also appears on the Stripe 
    steps, fire pit, lighting) and enter the sizes. Each box says what to measure and in what unit.
 4. Pick a material (patios and walkways), the slope of the yard, whether a small machine can reach it, and your ZIP code.
 5. See your **price range**, then answer "Does this work for your budget?":
-   - **Yes** → tick the box that says the range isn't a final quote → contact details → pay.
+   - **Yes** → tick the box that says the range works, you want to book, and it isn't a final quote → contact details → pay.
    - **Close** → choose a cheaper material, a smaller size, or building in phases → continue.
    - **No** → say your budget, then send your info to Tom with **no fee**, or start smaller.
 6. Enter your name, mobile phone, email and the project address. Notes and up to 5 photos of the yard are optional.
@@ -51,8 +51,9 @@ with the photos attached and a reference number that also appears on the Stripe 
 
 ### As Tom (getting requests)
 
-- Each request arrives by **email** with everything the customer entered and their photos attached. Reply to the
-  email to reach the customer.
+- **After a customer pays**, one **email** arrives titled "PAID $150: (name) booked a consultation", with everything they
+  entered and their photos attached. Reply to it to reach the customer. No payment, no email.
+- One exception: visitors who say it's over budget can send their info with no fee. Those are titled "No fee, over budget".
 - The same request is added as a row to the **"Marathon Outdoors – Quote Requests"** Google Sheet.
 - Each request has a reference like **MO-AB12CD**. The same reference is on the Stripe payment, so you can tell who paid.
 - Text the customer, set up a short call, and pick a Tuesday or Thursday afternoon for the visit.
@@ -147,7 +148,7 @@ address appears twice, in `--img` and `background-image`: change both.)
 
 ## Tests
 
-Every time a change is pushed to GitHub, 263 automated tests run in Chrome, Firefox and Safari at phone,
+Every time a change is pushed to GitHub, 279 automated tests run in Chrome, Firefox and Safari at phone,
 tablet and laptop sizes (repo → **Actions** tab). They check the estimator's math, walk 25 pretend customers
 through the whole quote-and-pay process, look for layout, accessibility and link problems, and make sure each
 request reaches Tom exactly once. A green check means the change is safe. To run them yourself, see `docs/MAINTENANCE.md`.
