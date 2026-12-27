@@ -12,7 +12,7 @@ Last updated 2026-12-06.
 | Address | `https://<account>.github.io/marathon-outdoors-site/` (class demo, no custom domain) | — |
 | Request emails | Google Apps Script (`apps-script/Code.gs`) → email with photos + Google Sheet log; to johnpaulmack1@gmail.com for the demo | Move the script to Tom's Google account (or change `SEND_TO`) |
 | $150 payments | Stripe Payment Link, **test mode**, connected 12/6 (John Paul's Stripe account) | Move to Tom's Stripe account to go live |
-| Photos | Tom's Squarespace site + Google reviews (linked, not copied) | Tom |
+| Photos | In the repo: `assets/img/` (`projects/`, `reviews/`, `site/`) | Tom |
 
 ## Making a change
 
@@ -32,7 +32,7 @@ Using Claude Code? Open it in the site folder (it reads `CLAUDE.md` automaticall
 | Change estimator prices | `data/rates.json` | The `[low, high]` numbers. Set `demoPricing` to `false` once prices are Tom's. |
 | Change phone or email | `data/site.json` | `phone`, `email` (updates footer, phone bar and estimator) |
 | Add a project photo | `data/projects.json` | Copy one `{ … }` block, change title, caption, photo |
-| Add or update a review | `data/reviews.json` | Copy one review block; update `reviewCount` to match Google |
+| Add or update a review | `data/reviews.json` | Copy one review block; update `reviewCount` to match Google. Save its photo in `assets/img/reviews/` (never link to Google's copy: the link expires) |
 | Add or swap a project photo | `data/projects.json` + the file in `assets/img/projects/` | Shrink to ~1000 × 1250 px first; 7 tiles fill the grid; see README |
 | Change the Facebook / Instagram links | `data/site.json` | `"facebook"`, `"instagram"`; empty hides the button |
 | Change the first photo visitors see | `index.html` | First `class="slide"` in the hero **and** the `<link rel="preload">` near the top (same address) |
@@ -113,7 +113,7 @@ a student graduates. **Tom types in his own passwords. No passwords or secret ke
 - [ ] Quote mailer moved to Tom's Google account (paste `apps-script/Code.gs` into his script.google.com, deploy, update `formEndpoint`) or `SEND_TO` changed to his email.
 - [ ] Stripe account in Tom's name (test mode for the demo).
 - [ ] Optional later: a custom domain (e.g. from Squarespace or Google Domains successor), in Tom's name.
-- [ ] Project photos downloaded into `assets/img/` so the site doesn't depend on the old Squarespace site.
+- [x] (12/27) All photos downloaded into `assets/img/` so the site doesn't depend on the old Squarespace site.
 
 ## Once a year
 

@@ -166,6 +166,12 @@ set + 2 with a 90 s limit. Device + quality tests: **56 passed, 0 failed**.
 Request address and timeline (spec §6), the real Stripe test-mode Payment Link (C-9), gallery page/lightbox (P-2; the dead-end links were removed 12/6), budget
 note (E-8), Tom's real prices (E-4). Each already has a placeholder test that will be switched on when it's built.
 
+## Bug found 12/27: review photos stopped loading
+
+All 6 review photos were links to Google, which began answering "403 Forbidden". The tests missed it because
+`helpers.js` swaps outside photos for a stand-in picture. Fixed by storing every photo in the repo. Two new tests in
+`5-quality`: every photo must be a file in this repo, and a broken review photo leaves a clean text card.
+
 ## Still to do before 12/14
 
 - [x] Pushed to GitHub; first Firefox/Safari/axe results recorded above (12/5).

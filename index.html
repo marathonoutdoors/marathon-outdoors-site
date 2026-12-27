@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Marathon Outdoors | Hardscaping &amp; Outdoor Lighting in Cary, NC</title>
   <meta name="description" content="Marathon Outdoors builds patios, retaining walls, walkways, steps, fire pits and outdoor lighting on an open-graded stone base in Cary, Apex, Raleigh, Durham and Chapel Hill, NC. Get a ballpark price online.">
-  <link rel="stylesheet" href="css/styles.css?v=28">
+  <link rel="stylesheet" href="css/styles.css?v=29">
   <!-- The first hero photo (lit steps at night, from above) starts downloading right away. Keep in sync with the first .slide. -->
-  <link rel="preload" as="image" fetchpriority="high" href="https://images.squarespace-cdn.com/content/v1/65f473b0e1353c75dc67d899/5833d094-7065-40bc-8297-84f05008bb3a/Pam+Steps+Lighting.jpg?format=2500w">
+  <link rel="preload" as="image" fetchpriority="high" href="assets/img/site/steps-lighting-night.webp">
   <!-- Turns on the scroll animations only when JavaScript runs.
        Always open at the top (hero): don't restore an old scroll position or jump to a #section left in the address. -->
   <script>
@@ -42,9 +42,11 @@
     <section class="hero" aria-label="Enhanced outdoor living">
       <!-- Hero slideshow: swap a photo by changing the --img url on a slide. -->
       <div class="hero-slides">
-        <!-- Photos are loaded from Marathon Outdoors' current site (marathonoutdoorsnc.com).
-             The FIRST slide is the one visitors see on arrival: the bird's-eye night shot of the lit steps (Tom/John Paul's pick). -->
-        <div class="slide is-active" role="img" aria-label="Lit stone steps and paver landings at night, seen from above" style="--img:url('https://images.squarespace-cdn.com/content/v1/65f473b0e1353c75dc67d899/5833d094-7065-40bc-8297-84f05008bb3a/Pam+Steps+Lighting.jpg?format=2500w'); --pos:center 60%"></div>
+        <!-- Photos are stored in this folder: assets/img/site/ and assets/img/projects/.
+             The FIRST slide is the one visitors see on arrival: the bird's-eye night shot of the lit steps (Tom/John Paul's pick).
+             Its address appears twice below (--img and background-image) so it shows before any script runs: change both,
+             plus the preload line near the top. -->
+        <div class="slide is-active" role="img" aria-label="Lit stone steps and paver landings at night, seen from above" style="--img:url('assets/img/site/steps-lighting-night.webp'); background-image:url('assets/img/site/steps-lighting-night.webp'); --pos:center 60%"></div>
         <div class="slide" role="img" aria-label="Lit path leading to a stone fire pit at night" style="--img:url('assets/img/projects/fire-pit-path-lighting-night.jpg');--pos:center 60%"></div>
         <div class="slide" role="img" aria-label="Backyard patio with lit water features at dusk" style="--img:url('assets/img/projects/patio-water-features-dusk.jpg');--pos:center 65%"></div>
       </div>
@@ -208,9 +210,9 @@
     <!-- ============ 6. MEET THE OWNER ============ -->
     <section class="owner band-light" id="owner">
       <div class="owner-media reveal">
-        <div class="owner-photo photo" role="img" aria-label="Tom Nobles with his family" style="--img:url('https://images.squarespace-cdn.com/content/v1/65f473b0e1353c75dc67d899/2d925787-801f-4102-918d-5f4d7d2ac220/Family+Photo.jpg?format=1000w')"></div>
+        <div class="owner-photo photo" role="img" aria-label="Tom Nobles with his family" style="--img:url('assets/img/site/tom-family.webp')"></div>
         <figure class="bib">
-          <img loading="lazy" decoding="async" src="https://images.squarespace-cdn.com/content/v1/65f473b0e1353c75dc67d899/26646309-b5a9-4da8-93f9-5624c5904a65/Nobles+Olympic+Trails+Bib.jpg?format=500w" alt="Tom's U.S. Olympic Team Trials race bib">
+          <img loading="lazy" decoding="async" src="assets/img/site/olympic-trials-bib.webp" alt="Tom's U.S. Olympic Team Trials race bib">
           <figcaption>U.S. Olympic Marathon Trials</figcaption>
         </figure>
       </div>
@@ -291,6 +293,6 @@
   </dialog>
 
   <!-- content.js reads the files in /data, fills the page, then loads estimator.js and main.js. -->
-  <script src="js/content.js?v=28"></script>
+  <script src="js/content.js?v=29"></script>
 </body>
 </html>

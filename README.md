@@ -72,7 +72,7 @@ with the photos attached and a reference number that also appears on the Stripe 
 | `js/estimator.js` | How the estimator works (questions and math). Don't edit unless you know JavaScript. |
 | `js/main.js` | Animations, slideshow and phone menu |
 | `assets/fonts/` | The three fonts the site uses |
-| `assets/img/` | The logo; `assets/img/projects/` holds Tom's project photos |
+| `assets/img/` | The logo; `projects/` holds Tom's project photos, `reviews/` the review photos, `site/` the first hero photo, family photo and race bib |
 | `apps-script/Code.gs` | The small Google program that emails each request and logs it in a Google Sheet |
 | `CLAUDE.md` | Detailed notes for Claude Code (the AI tool used to build this) |
 | `CHANGELOG.md` | A dated list of every change |
@@ -142,20 +142,21 @@ empty (`""`) to hide its buttons (footer, Meet the Owner and the small icons by 
 **Swap a hero (top of page) photo.** These are still in `index.html`; look for `class="slide"` and change the address
 inside `--img:url('...')` and the `aria-label` description next to it. The **first** slide is the photo visitors see when
 the site opens (right now: the lit steps at night, seen from above). If you change it, also change the matching address
-in the `<link rel="preload" …>` line near the top of `index.html`, so it keeps loading first.
+in the `<link rel="preload" …>` line near the top of `index.html`, so it keeps loading first. (On that first slide the
+address appears twice, in `--img` and `background-image`: change both.)
 
 ## Tests
 
-Every time a change is pushed to GitHub, 261 automated tests run in Chrome, Firefox and Safari at phone,
+Every time a change is pushed to GitHub, 263 automated tests run in Chrome, Firefox and Safari at phone,
 tablet and laptop sizes (repo → **Actions** tab). They check the estimator's math, walk 25 pretend customers
 through the whole quote-and-pay process, look for layout, accessibility and link problems, and make sure each
 request reaches Tom exactly once. A green check means the change is safe. To run them yourself, see `docs/MAINTENANCE.md`.
 
 ## Good to know
 
-- Tom's project photos are stored in this folder (`assets/img/projects/`). Three photos (the first hero photo, the
-  family photo and the race bib) and the review photos still load from Tom's old Squarespace site and from Google.
-  If those ever go away, download them into `assets/img/`.
+- Tom's project photos are stored in this folder (`assets/img/projects/`). Review photos are in
+  `assets/img/reviews/`; the first hero photo, family photo and race bib are in `assets/img/site/`. Never link to a photo
+  on Google or another website: those links stop working. Save the file here instead.
 - Fonts: HiJO Black (titles), Antonio Bold (labels and buttons), Satoshi (body text), all free from Fontshare.
 - The look is black and white with one accent blue (`#8ab8fe`) taken from the logo.
 - Everything that moves on the page switches off for visitors who turn on "reduce motion" on their device.

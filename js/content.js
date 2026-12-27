@@ -53,6 +53,17 @@
 
   // ---------- reviews ----------
   const grid = document.querySelector('.review-grid');
+  // A review photo that won't load is removed, so visitors see a clean text card instead of a broken picture.
+  // (Listens on the row, so it also covers the copies made for the endless loop.)
+  grid?.addEventListener('error', (e) => {
+    const card = e.target.closest?.('.review');
+    if (e.target.tagName !== 'IMG' || !card) return;
+    console.warn('Review photo did not load:', e.target.src);
+    const box = e.target.closest('.review-photos');
+    e.target.closest('figure').remove();
+    if (box.querySelector('figure')) box.classList.remove('two');
+    else { box.remove(); card.classList.remove('has-photo'); }
+  }, true);
   if (reviews) {
     document.querySelectorAll('[data-reviews="rating"]').forEach((el) => { el.textContent = reviews.rating; });
     document.querySelectorAll('[data-reviews="count"]').forEach((el) => { el.textContent = `${reviews.reviewCount} reviews on Google`; });

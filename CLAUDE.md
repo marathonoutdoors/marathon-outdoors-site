@@ -66,6 +66,10 @@ assets/img/projects/  Tom's project photos (from John Paul's marathonoutdoorspic
                     fire-pit-night, fire-pit-path-lighting-night and gravel-path-lighting-night were replaced 12/12 with
                     sharper edited versions John Paul supplied (912×1136). patio-water-features-dusk is a 5× upscale
                     (1501×2000, q90): hero photos keep their full resolution, never resize them down.
+assets/img/reviews/  Customers' photos from Tom's Google reviews (12/27), ≤1000×1250, JPEG q72, camera/GPS data stripped.
+                    Used by reviews.json. Google's photo links expire: always save the file here, never link to it.
+assets/img/site/    Hero slide 1 (steps-lighting-night, 2500×3333), Tom's family photo and race bib, saved 12/27 from his
+                    Squarespace site (full size, camera data stripped).
 .claude/commands/wrap-up.md   The /wrap-up end-of-session command.
 tests/              Playwright tests for testing layers 1–6 of the Maintenance & Testing Plan + the mailer (see "Testing").
 playwright.config.js  Test browsers/sizes. package.json  Test packages only (the site needs no install).
@@ -91,7 +95,7 @@ The data files need a web server — opening `index.html` from disk (`file://`) 
 | 1 | (hero) | 3-photo slideshow (**first = lit steps at night from above**, preloaded in `<head>`; 2–3 are local: lit path to fire pit, dusk patio with water features — slide 3 is John Paul's 5× upscale, kept at full 1501×2000, JPEG q90). Photos fill only the visible area: right of the black panel on computers (`left: max(40%, 460px)`), top 70% on phones. Filling the whole hero under the panel zoomed them ~1.6× and pixelated them (fixed 12/14). **Don't shrink hero photos' resolution**, black panel, logo, "Enhanced Outdoor Living", Request a Quote (solid `.btn-accent`) / See Our Work, 5.0 on Google + small Facebook/Instagram icons |
 | 2 | `#services` | Two cards: Hardscapes (tags = Tom's services; "How We Build" → #method), Outdoor Lighting ("See Our Work" → #projects; "Price Your Lighting" removed 12/12) |
 | 3 | `#method` | "The Open-Graded Method": intro + animated cross-sections with 3 notes each. Traditional: pavers, bedding sand, **compacted dense grade**, soil. Marathon: pavers, **#78** stone bedding, **#57** open-graded stone, **geotextile fabric**, soil (Tom's wording, 12/14) |
-| 4 | `#reviews` | 5.0 badge, "21 reviews on Google", **12** real Google reviews (6 copied Nov 2026, 6 added 12/14) in one **looping** row. Cards without a photo get a big accent quote mark and larger text so the row reads evenly. Computers: 3 visible, ← → arrows step one card and never hit an end. Phones (≤900px): no arrows, finger swipe, also loops. `main.js` copies the cards on both sides (copies `aria-hidden` + `inert`) and, once the row comes to rest more than half a set from the real cards, jumps by exactly one set (looks identical). It re-centres on resize only when the **width** changes (phones fire height-only resizes as the address bar moves; resetting then threw people back to review 1 — fixed 12/14). **Nothing moves on its own** (an auto-drifting version was tried and removed 12/14) |
+| 4 | `#reviews` | 5.0 badge, "21 reviews on Google", **12** real Google reviews (6 copied Nov 2026, 6 added 12/14) in one **looping** row. Cards without a photo get a big accent quote mark and larger text so the row reads evenly; a photo that fails to load is removed and its card becomes a text card (12/27). Computers: 3 visible, ← → arrows step one card and never hit an end. Phones (≤900px): no arrows, finger swipe, also loops. `main.js` copies the cards on both sides (copies `aria-hidden` + `inert`) and, once the row comes to rest more than half a set from the real cards, jumps by exactly one set (looks identical). It re-centres on resize only when the **width** changes (phones fire height-only resizes as the address bar moves; resetting then threw people back to review 1 — fixed 12/14). **Nothing moves on its own** (an auto-drifting version was tried and removed 12/14) |
 | 5 | `#projects` | 7 interlocking project tiles (not links; no gallery page yet). Natural Stone Steps and Before & After removed 12/12 |
 | 6 | `#owner` | Meet the Owner: Tom's bio (3 paragraphs), family photo, Olympic Trials bib, Request a Quote, Facebook/Instagram buttons |
 | 7 | `#quote` | Closing call to action ($150 fee, credited if hired), one solid "Get Your Estimate" button (`.btn-accent`) |
@@ -166,7 +170,7 @@ python3 -m http.server 8000     # then visit http://localhost:8000
 
 Commit and push to `main`; GitHub Pages republishes automatically (once Pages is enabled on `main` / root).
 **Bump the cache-buster** `?v=N` on `css/styles.css` and `js/content.js` in `index.html` whenever CSS or JS changes
-(currently `v=28`). content.js passes the same version to the scripts and data files it loads.
+(currently `v=29`). content.js passes the same version to the scripts and data files it loads.
 
 ## Testing
 
@@ -178,7 +182,7 @@ Tests live in `tests/` (Playwright). Every push to GitHub runs them all (Actions
 | `2-fuzz.spec.js` | 5,000 random projects vs. rules that must always hold |
 | `3-personas.spec.js` + `personas.json` | 25 simulated customers through the whole journey |
 | `4-devices.spec.js` | Opens at top on the night-steps photo, no #hash after nav clicks, no sideways scroll, menu, phone bar, reduced motion, reviews loop (copies hidden; arrows never hit an end on computers; swipes to either end recentre on phones; no auto-movement; a height-only resize keeps the position), screenshots per size |
-| `5-quality.spec.js` | SEO basics, alt text, links (no dead ends), ARIA, labels, data-file sanity, axe (if installed), outside links (Facebook/Instagram skipped: they block bots), social links from site.json, hero icons, 7 non-overlapping project tiles, Tom's 12/14 section-view wording, no "licensed" |
+| `5-quality.spec.js` | SEO basics, alt text, links (no dead ends), ARIA, labels, data-file sanity, axe (if installed), outside links (Facebook/Instagram skipped: they block bots), social links from site.json, every photo stored in the repo, broken review photo → text card, hero icons, 7 non-overlapping project tiles, Tom's 12/14 section-view wording, no "licensed" |
 | `6-form.spec.js` | Required fields, send-once, form-service-down, honeypot, injection, huge input, photos, Stripe redirect/return |
 | `7-mailer.spec.js` | Runs `apps-script/Code.gs` with stand-ins for Gmail/Sheets: email + attachments, reply-to, sheet log, honeypot, bad input |
 | `8-callback.spec.js` | First screen's button centred; "not final" checkbox required (yes and close paths); visit facts on the pay step; after paying, the big "Tom will text you" panel (≥24px, both numbers); no calendar links; nothing on the no-fee path; survives Stripe return |
@@ -209,6 +213,8 @@ When you fix a bug, add a test that would have caught it, and log it in `docs/TE
 - Speed: `.photo` backgrounds load only when `main.js` adds `.in-view` (800px before they scroll in); hero slides 2–3
   wait for `.hero-slides.ready`. New photo blocks should use `.photo` so they lazy-load too.
 - Hero: the **first** `.slide` is what visitors see on arrival. If you change it, update the `<link rel="preload">` URL in `<head>` too.
+  Slide 1 also repeats its photo as an inline `background-image`: a local `--img` alone is looked up in `css/` until
+  content.js runs, which gave a 404 (12/27).
 
 ## Never do
 
@@ -240,7 +246,7 @@ also listed in Section 12 of the final spec. Remove each item here when it's don
    Still to do: **Tom's OK** for the 6 new ones; full text for Marty T. and K. P. (cut off at Google's "More");
    ~3 more if John Paul sends them (target was ~9 new). Google blocks automated reading of its review pages.
 3. Stripe is **test mode** only (verified 12/6). Real payments need Tom's own Stripe account and a live Payment Link.
-4. **Some photos are still hot-linked** from Tom's Squarespace site (hero slide 1, family photo, bib) and Google (review photos). If either changes, those break.
+4. **All photos are stored in this repo since 12/27** (none linked from Google or Squarespace; a test enforces it). Marathonoutdoorsnc.com still runs on Squarespace.
 5. **No gallery page or lightbox yet** (spec P-2). Project tiles aren't clickable; dead-end "Learn More"/"View All" links were removed 12/6.
 6. **Single page only.** The spec's separate Estimator, Our Method, Reviews and Projects pages are sections or a pop-up here.
 7. Hero photos, the two service-card photos and the "5.0 on Google" hero line are still in index.html (not data files).

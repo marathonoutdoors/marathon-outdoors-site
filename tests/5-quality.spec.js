@@ -142,6 +142,23 @@ test.describe('data files', () => {
     expect(values, 'no secret keys in site.json').not.toMatch(/sk_(live|test)_|password/i);
   });
 
+  // 12/27: Google stopped serving the review photos we linked to, and no test noticed (helpers.js fakes outside photos).
+  test('every photo is stored in this site, not linked from another website', () => {
+    const fs = require('fs'), path = require('path');
+    const root = path.join(__dirname, '..');
+    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    const photos = [
+      ...readData('reviews').reviews.flatMap((r) => (r.photos || []).map((p) => p.src)),
+      ...readData('projects').projects.map((p) => p.photo),
+      ...[...html.matchAll(/--img:url\('([^']+)'\)|<img[^>]* src="([^"]+)"|as="image"[^>]* href="([^"]+)"/g)].map((m) => m[1] || m[2] || m[3]),
+    ];
+    expect(photos.length).toBeGreaterThan(15);
+    for (const p of photos) {
+      expect(p, 'photo linked from another website').not.toMatch(/^(https?:)?\/\//);
+      expect(fs.existsSync(path.join(root, p)), `missing file: ${p}`).toBe(true);
+    }
+  });
+
   test('reviews.json and projects.json are complete', () => {
     const rv = readData('reviews');
     expect(rv.reviews.length).toBeGreaterThanOrEqual(3);
@@ -155,6 +172,17 @@ test.describe('data files', () => {
     expect(pj.length).toBeGreaterThanOrEqual(4);
     pj.forEach((p) => expect(p.title && p.caption && p.photo).toBeTruthy());
   });
+});
+
+test('a review photo that will not load leaves a clean text card, not a gray box', async ({ page }, info) => {
+  once(info);
+  await page.route('**/assets/img/reviews/**', (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: 'broken' }));
+  await openSite(page);
+  await page.locator('.review.is-copy').first().waitFor({ state: 'attached' });
+  await page.evaluate(() => document.querySelectorAll('.review-photos img').forEach((i) => { i.loading = 'eager'; }));
+  await expect(page.locator('.review-photos')).toHaveCount(0);
+  await expect(page.locator('.review.has-photo')).toHaveCount(0);
+  expect(await page.locator('.review:not(.is-copy)').count()).toBe(readData('reviews').reviews.length);
 });
 
 test('Facebook and Instagram links come from site.json and open in a new tab', async ({ page }, info) => {

@@ -3,6 +3,15 @@
 All notable changes to the Marathon Outdoors website. Newest first.
 Entries before 2026-12-03 were rebuilt from the git history.
 
+## 2026-12-27 — Review photos fixed; all photos now stored in the repo
+- **Bug fixed:** all 6 review photos had stopped loading. They were linked from Google, which now answers "403 Forbidden"
+  at those links. Saved fresh copies from Tom's Google listing into `assets/img/reviews/` (camera/GPS data removed);
+  `reviews.json` points there. Monica S.'s "After" and Raki P.'s photo may be a different shot from the same review.
+- The first hero photo, family photo and race bib moved from Tom's Squarespace site into `assets/img/site/`, so the site
+  no longer depends on it.
+- If a review photo ever fails to load, the card now turns into a clean text card instead of showing a gray box.
+- Full local run: **263 passed, 0 failed**. 2 new tests: every photo must be a file in this repo; a broken review photo leaves a text card. Cache-buster `v=29`.
+
 ## 2026-12-14 — Hand-in to Mr. Govert
 - **Final spec v2.0** added: `docs/Marathon Outdoors - Final Solution Specification.docx` and `.pdf`. Every requirement
   from the 11/24 draft with its status (done / changed and why / not built), Tom's real prices and answers, the
