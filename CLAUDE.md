@@ -248,8 +248,8 @@ also listed in Section 12 of the final spec. Remove each item here when it's don
    (Pavan S., Keith C., Molly G., Kevin K., Marty T., K. P.; long ones trimmed with … in the reviewer's own words).
    Still to do: **Tom's OK** for the 6 new ones; full text for Marty T. and K. P. (cut off at Google's "More");
    ~3 more if John Paul sends them (target was ~9 new). Google blocks automated reading of its review pages.
-2e. **New mailer needs installing (12/27):** the /exec script in John Paul's Google account is still the old version (emails at the
-   contact step) until Code.gs is pasted in, `STRIPE_KEY` added, `setup` run and a new version deployed.
+2e. **New mailer installed 12/28** in John Paul's Google account (test-mode `STRIPE_KEY`, `setup` run, same /exec URL); John Paul tested a
+   booking and it works. `SEND_TO` is still his Gmail. At handover, repeat the setup in Tom's Google account with Tom's Stripe key.
 3. Stripe is **test mode** only (verified 12/6). Real payments need Tom's own Stripe account and a live Payment Link.
 4. **All photos are stored in this repo since 12/27** (none linked from Google or Squarespace; a test enforces it). Marathonoutdoorsnc.com still runs on Squarespace.
 5. **No gallery page or lightbox yet** (spec P-2). Project tiles aren't clickable; dead-end "Learn More"/"View All" links were removed 12/6.

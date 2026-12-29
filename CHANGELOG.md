@@ -11,7 +11,7 @@ Entries before 2026-12-03 were rebuilt from the git history.
   customer who closes the tab after paying isn't missed. Unpaid requests are deleted after 30 days.
 - **Removed the "Send my info to Tom, no fee" option.** Visitors who are over budget can plan something smaller or leave; the
   budget question on that screen is gone too. Tom now gets no email of any kind without a payment.
-- Needs setup in Google before it takes effect: Stripe read-only key + run `setup` + redeploy (steps at the top of Code.gs).
+- New script installed and tested by John Paul 12/28; website changes published 12/28. Setup steps are at the top of Code.gs.
 - Tests: mailer tests rewritten for the new flow, 2 new form tests (local run: **279 passed, 0 failed**). Cache-buster `v=30`.
 
 ## 2026-12-27 — Review photos fixed; all photos now stored in the repo
